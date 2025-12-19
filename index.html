@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kairouan City Leaflet</title>
+<link rel="preconnect" href="https://www.revigorate.com" crossorigin>
+<link rel="dns-prefetch" href="https://www.revigorate.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Lora:400,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1f2a;
+  --bg2:#0f2e3a;
+  --accent:#e5a874;
+  --accent2:#f3d4a5;
+  --text:#f7f7f7;
+  --muted:#b9c7cf;
+  --card:#112b36;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  color:var(--text);
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  font-family:"Lora",serif;
+}
+.topnav{
+  position:sticky;top:0;z-index:10;
+  display:flex;gap:14px;align-items:center;justify-content:center;
+  padding:10px 16px;
+  background:rgba(10,25,35,.6);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #ffffff22;
+}
+.topnav a{
+  color:var(--text);
+  text-decoration:none;
+  font-weight:700;
+  letter-spacing:.04em;
+  padding:8px 12px;
+  border-radius:10px;
+}
+.topnav a:hover{
+  background:#ffffff12;
+  box-shadow:0 0 20px #e5a87433, 0 0 6px #f3d4a544 inset;
+}
+.hero{
+  position:relative;
+  min-height:60vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:64px 24px 48px;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(800px 400px at 20% 10%, #e5a87422, transparent 50%),
+    radial-gradient(600px 300px at 80% 0%, #f3d4a522, transparent 50%),
+    radial-gradient(1000px 500px at 50% 100%, #ffffff12, transparent 60%);
+  filter:blur(40px);
+  animation:glowFloat 18s ease-in-out infinite alternate;
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  left:50%;top:50%;
+  width:70vmin;height:70vmin;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 50% 50%, #e5a87433 0%, transparent 60%);
+  filter:blur(50px);
+  animation:glowPulse 8s ease-in-out infinite;
+}
+.title{
+  margin:18px 0 12px;
+  font-size:clamp(32px,5vw,60px);
+  line-height:1.05;
+  text-shadow:0 0 12px #e5a87466, 0 0 28px #f3d4a544;
+}
+.hero-inner{
+  position:relative;
+  z-index:1;
+  max-width:1100px;
+  width:100%;
+  text-align:center;
+}
+.badge{
+  display:inline-block;
+  padding:8px 14px;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) 100%);
+  color:#241c12;
+  font-weight:700;
+  letter-spacing:.06em;
+}
+.subtitle{
+  margin:10px 0 28px;
+  font-size:clamp(16px,2.4vw,22px);
+  color:var(--muted);
+}
+.names{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  margin-top:16px;
+}
+.names .chip{
+  background:#ffffff12;
+  border:1px solid #ffffff22;
+  padding:10px 14px;
+  border-radius:12px;
+}
+.cta{
+  display:inline-block;
+  padding:12px 18px;
+  border-radius:12px;
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) 100%);
+  color:#1b2230;
+  text-decoration:none;
+  font-weight:700;
+  letter-spacing:.04em;
+  box-shadow:0 10px 30px #e5a87433;
+}
+.cta:hover{
+  box-shadow:0 0 24px #e5a874aa, 0 10px 30px #e5a87455;
+  transform:translateY(-1px);
+}
+.section{
+  max-width:1200px;
+  margin:0 auto;
+  padding:40px 24px;
+}
+.section h2{
+  margin:0 0 16px;
+  font-size:clamp(24px,3.2vw,36px);
+  text-shadow:0 0 10px #e5a87444;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.grid{grid-template-columns:1fr}}
+.card{
+  background:linear-gradient(180deg,var(--card),#0d2631);
+  border:1px solid #ffffff14;
+  border-radius:18px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  min-height:100%;
+  box-shadow:0 12px 30px #091a2433;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.card img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+  display:block;
+  opacity:0;
+  transition:opacity .4s ease;
+  background:linear-gradient(90deg,#ffffff10 0,#ffffff05 40%,#ffffff10 80%);
+  background-size:200% 100%;
+  animation:shimmer 1.2s ease-in-out infinite;
+  aspect-ratio:16/10;
+}
+.card img.loaded{opacity:1;animation:none;background:none}
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 20px 40px #091a2466, 0 0 24px #e5a87433 inset;
+  border-color:#e5a87444;
+}
+.card .content{
+  padding:16px;
+}
+.card .content h3{
+  margin:0 0 8px;
+  font-size:20px;
+  color:var(--accent2);
+}
+.card .content p{
+  margin:0;
+  color:var(--muted);
+  font-size:15px;
+}
+.plan{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:20px;
+}
+@media (max-width:800px){.plan{grid-template-columns:1fr}}
+.plan .block{
+  background:#0d2631;
+  border:1px solid #ffffff14;
+  border-radius:16px;
+  padding:18px;
+}
+.plan .block h3{
+  margin:0 0 10px;
+  color:var(--accent);
+}
+.plan .block ul{
+  margin:0;
+  padding-left:18px;
+  color:var(--muted);
+}
+.footer{
+  text-align:center;
+  padding:28px 16px 40px;
+  color:var(--muted);
+}
+.footer .teacher{
+  margin-top:6px;
+  color:var(--accent2);
+  font-weight:700;
+}
+@keyframes glowFloat{
+  0%{transform:translateY(-10px)}
+  100%{transform:translateY(10px)}
+}
+@keyframes glowPulse{
+  0%{opacity:.6;transform:translate(-50%,-50%) scale(0.95)}
+  100%{opacity:.9;transform:translate(-50%,-50%) scale(1.05)}
+}
+@keyframes shimmer{
+  0%{background-position:0% 0%}
+  100%{background-position:100% 0%}
+}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a href="#highlights">Highlights</a>
+  <a href="#plan">Plan</a>
+  <a href="#food">Food</a>
+  <a href="#stay">Stay</a>
+  <a href="#daytrips">Day Trips</a>
+</nav>
+<section class="hero">
+  <div class="hero-inner">
+    <span class="badge">Kairouan City Leaflet</span>
+    <h1 class="title">Discover Kairouan</h1>
+    <p class="subtitle">A one‑day guide to the holy city of Tunisia with highlights, visuals, and a simple plan.</p>
+    <div class="names">
+      <div class="chip">By Adem Essid</div>
+      <div class="chip">and 3iath al fata</div>
+    </div>
+    <div style="margin-top:24px">
+      <a class="cta" href="#highlights">Explore Highlights</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="highlights">
+  <h2>Top Highlights</h2>
+  <div class="grid">
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/ancient-Great-Mosque-Kairouan.jpg" alt="Great Mosque of Kairouan exterior">
+      <div class="content">
+        <h3>Great Mosque of Kairouan</h3>
+        <p>Built in 863, an architectural masterpiece with a vast courtyard and historic arcades.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Medina-of-Kairouan.jpg" alt="Medina of Kairouan street">
+      <div class="content">
+        <h3>Medina</h3>
+        <p>Calm alleys, whitewashed houses, artisan workshops, and traditional carpet stores.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Mosque-of-the-Three-Doors-kairouan.jpg" alt="Mosque of the Three Doors">
+      <div class="content">
+        <h3>Mosque of the Three Doors</h3>
+        <p>Founded in the 9th century with three arches and Kufic inscriptions on the façade.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Bir-Barrouta-kairouan.jpg" alt="Bir Barrouta well">
+      <div class="content">
+        <h3>Bir Barrouta</h3>
+        <p>Legendary 17th‑century well powered by a camel wheel, a unique local experience.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Zaouia-of-Sidi-Sahabi-kairouan.jpg" alt="Zaouia of Sidi Sahabi">
+      <div class="content">
+        <h3>Zaouia of Sidi Sahabi</h3>
+        <p>Mausoleum and mosque known for exquisite tiles, Andalusian minaret, and serene courtyard.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Basins-of-Aghlabides-Kairouan.jpg" alt="Aghlabid Basins">
+      <div class="content">
+        <h3>Aghlabid Basins</h3>
+        <p>Ninth‑century water storage system, an engineering feat that served the city for centuries.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="plan">
+  <h2>Plan Your Day</h2>
+  <div class="plan">
+    <div class="block">
+      <h3>Morning</h3>
+      <ul>
+        <li>Wander the Medina and artisan streets</li>
+        <li>Visit the Great Mosque courtyard</li>
+        <li>Admire the Mosque of the Three Doors</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h3>Afternoon</h3>
+      <ul>
+        <li>See Bir Barrouta’s camel wheel</li>
+        <li>Explore the Zaouia of Sidi Sahabi</li>
+        <li>Finish at the Aghlabid Basins</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="food">
+  <h2>Food & Drinks</h2>
+  <div class="grid">
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/El-Brija-Restaurant-ojja-kairouan.jpg" alt="El Brija Restaurant">
+      <div class="content">
+        <h3>El Brija Restaurant</h3>
+        <p>Classic Ojja and local dishes in a traditional setting near the Medina.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Dar-Mima-Chez-Mamie-Kairouan.jpg" alt="Dar Mima Chez Mamie">
+      <div class="content">
+        <h3>Dar Mima Chez Mamie</h3>
+        <p>Homestyle cuisine with warm hospitality in a charming courtyard house.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/GO-Cafe-Kairouan.jpg" alt="GO Cafe">
+      <div class="content">
+        <h3>GO Cafe</h3>
+        <p>Coffee, snacks, and a modern vibe for a relaxing break in the city.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Dar-Abderrahman-Zarrouk-kairouan.jpg" alt="Dar Abderrahman Zarrouk">
+      <div class="content">
+        <h3>Dar Abderrahman Zarrouk</h3>
+        <p>Elegant house offering refined local flavors and beautiful interiors.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Plan-B-Kairouan-Kairouan.jpg" alt="Plan B">
+      <div class="content">
+        <h3>Plan B</h3>
+        <p>Casual spot for fast bites with a contemporary feel.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="stay">
+  <h2>Stay</h2>
+  <div class="grid">
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Hotel-La-Kasbah-Kairouan.jpg" alt="Hotel La Kasbah">
+      <div class="content">
+        <h3>Hotel La Kasbah</h3>
+        <p>A classic hotel near key sights, blending tradition with comfort.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Dar-Alouini-kairouan.jpg" alt="Dar Alouini">
+      <div class="content">
+        <h3>Dar Alouini</h3>
+        <p>Charming guesthouse with authentic décor and a peaceful atmosphere.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="daytrips">
+  <h2>Day Trips</h2>
+  <div class="grid">
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Amphitheatre-of-El-Jem-kairouan.jpg" alt="El Jem Amphitheatre">
+      <div class="content">
+        <h3>El Jem Amphitheatre</h3>
+        <p>One of the largest Roman amphitheatres, a stunning UNESCO site.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/sousse-day-trip-from-kairouan.jpg" alt="Sousse">
+      <div class="content">
+        <h3>Sousse</h3>
+        <p>Coastal city with a lively Medina and seaside promenade.</p>
+      </div>
+    </article>
+    <article class="card">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="https://www.revigorate.com/images/Mausoleum-of-Habib-Bourguiba-kairouan.jpg" alt="Mausoleum of Habib Bourguiba">
+      <div class="content">
+        <h3>Mausoleum of Habib Bourguiba</h3>
+        <p>Historic landmark in Monastir with grand architecture and gardens.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>This web is made for the teacher</div>
+  <div class="teacher">Imane Mostapha</div>
+</footer>
+
+<script>
+document.querySelectorAll('.card img').forEach(img=>{
+  if(img.complete){img.classList.add('loaded');}
+  img.addEventListener('load',()=>img.classList.add('loaded'));
+});
+</script>
+</body>
+</html>
